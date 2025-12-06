@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Soft Pastel Aesthetic Username Generator — generate cute aesthetic usernames, copy with one click, and get a matching color palette." />
+  <title>Pastel Name Studio — Aesthetic Username Generator</title>
+  <link rel="icon" href="data:;base64,iVBORw0KGgo="> <!-- tiny placeholder -->
+  <style>
+    :root{
+      --bg:#fffafc;
+      --card:#fff;
+      --muted:#7b6f7a;
+      --accent1:#ffd6e8; /* pastel pink */
+      --accent2:#e6f7ff; /* pastel blue */
+      --accent3:#f6f1ff; /* pastel lavender */
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 8px 24px rgba(22,18,24,0.06);
+      --radius:18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#fff);color:#2f2430}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px}
+    .card{width:100%;max-width:960px;background:linear-gradient(180deg,var(--glass),rgba(255,255,255,0.85));border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);backdrop-filter: blur(6px)}
+
+    header{display:flex;gap:16px;align-items:center}
+    .logo{width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#6b3a4a;font-size:20px}
+    h1{margin:0;font-size:22px}
+    p.lead{margin:6px 0 18px;color:var(--muted)}
+
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+    select, button, input[type=number]{padding:10px 12px;border-radius:12px;border:1px solid rgba(100,80,90,0.08);background:white;min-width:160px}
+    .btn{cursor:pointer;background:linear-gradient(90deg,var(--accent1),var(--accent3));border:none;padding:10px 14px;border-radius:12px;font-weight:600}
+    .btn.secondary{background:transparent;border:1px solid rgba(100,80,90,0.06)}
+
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .box{background:var(--card);padding:16px;border-radius:14px}
+
+    .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+    .name{padding:10px;border-radius:12px;background:linear-gradient(180deg,#fff, #fff);display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(120,90,120,0.04)}
+    .nm{text-transform:none;font-weight:600}
+    .copy{background:transparent;border:none;padding:6px 8px;border-radius:8px;cursor:pointer}
+
+    .palette{display:flex;gap:8px;margin-top:10px}
+    .sw{width:40px;height:40px;border-radius:10px;border:1px solid rgba(0,0,0,0.03)}
+
+    footer{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:14px}
+    .donate{display:flex;gap:8px}
+    a.donate-link{display:inline-block;padding:8px 10px;border-radius:10px;text-decoration:none;font-weight:600}
+    a.kofi{background:#ff7eb6;color:white}
+    a.buyme{background:#ffd166;color:#5b3a00}
+
+    .meta{color:var(--muted);font-size:13px}
+
+    @media(max-width:880px){
+      .grid{grid-template-columns:1fr}
+      .logo{width:56px;height:56px}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card" role="main">
+      <header>
+        <div class="logo">PS</div>
+        <div>
+          <h1>Pastel Name Studio</h1>
+          <p class="lead">Soft pastel aesthetic username generator — generate cute handles + matching color palette. No signup, instant copy.</p>
+        </div>
+      </header>
+
+      <div style="height:8px"></div>
+
+      <div class="controls">
+        <label>
+          Style
+          <select id="styleSelect" aria-label="style">
+            <option value="soft">Soft Pastel</option>
+            <option value="kawaii">Kawaii</option>
+            <option value="dream">Dreamy</option>
+            <option value="minimal">Minimal</option>
+            <option value="cyber">Cyber</option>
+          </select>
+        </label>
+
+        <label>
+          Count
+          <input type="number" id="countInput" value="24" min="6" max="60" />
+        </label>
+
+        <button class="btn" id="genBtn">Generate</button>
+        <button class="btn secondary" id="copyAllBtn">Copy All</button>
+
+        <div style="flex:1"></div>
+
+        <a class="btn secondary" id="downloadPackBtn" href="#">Get premium pack</a>
+      </div>
+
+      <div class="grid">
+        <div class="box">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <strong>Generated usernames</strong>
+            <span class="meta" id="metaText">Soft pastel • shareable</span>
+          </div>
+          <div id="results" class="results" aria-live="polite"></div>
+        </div>
+
+        <aside class="box">
+          <strong>Palette & Tips</strong>
+          <p class="meta">Tap a username to copy. Use the palette for Instagram/TikTok header backgrounds.</p>
+          <div class="palette" id="palette"></div>
+
+          <div style="height:12px"></div>
+
+          <div>
+            <strong>Donate</strong>
+            <p class="meta">If you like this free tool, consider supporting — every $1 helps.</p>
+            <div class="donate">
+              <a class="donate-link kofi" id="kofiBtn" href="https://ko-fi.com/yourname" target="_blank" rel="noopener">Ko-fi</a>
+              <a class="donate-link buyme" id="buymeBtn" href="https://buymeacoffee.com/yourname" target="_blank" rel="noopener">BuyMeACoffee</a>
+            </div>
+          </div>
+
+          <div style="height:14px"></div>
+          <div>
+            <strong>How to use</strong>
+            <ol class="meta">
+              <li>Choose style and count.</li>
+              <li>Click Generate.</li>
+              <li>Copy & paste to your profile.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+
+      <footer>
+        <div class="meta">Made with ❤️ — Pastel Name Studio</div>
+        <div class="meta">Mobile friendly • Open source</div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    // Lightweight Username generator logic
+    const softStart = ["lu","mi","se","la","ka","ri","va","a","e","o","yu","na","ci","fe","sa","ri","lo","mo","ne","si"]
+    const softMid = ["na","ra","vi","li","re","so","mi","ya","e","o","lu","ze","nu","to","ki"]
+    const softEnd = ["a","y","o","ie","elle","lyn","sky","ria","vie","n","ka","u","ra","ozi"]
+
+    const kawaiiPref = ["puff","mochi","bunny","berry","melo","chibi","pipi","suki","mimi"]
+    const dreamy = ["luna","aero","sol","nova","mist","mori","lumi","noir","aeri"]
+    const minimal = ["_",".","dash","one","zero","n"]
+    const cyber = ["x","r0","cy","ne0","vex","byte","tron","nova"]
+
+    const palettes = {
+      soft:["#FFD6E8","#FFF1F7","#E6F7FF","#F6F1FF","#FFEFD9"],
+      kawaii:["#FFDCE6","#FFF0F7","#FFEAEF","#FFF7E6","#EAF8FF"],
+      dream:["#E8E0FF","#E6F7FF","#FFF0F4","#FFF7E6","#FCE7FF"],
+      minimal:["#F8F8FA","#FFFFFF","#F2F2F6","#ECECEC","#FDFDFD"],
+      cyber:["#DDEBFF","#E6F7FF","#F3E8FF","#E8FFE7","#F4F4FF"]
+    }
+
+    function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+    function generateOne(style){
+      if(style==='soft'){
+        const a = pick(softStart)
+        const b = pick(softMid)
+        const c = pick(softEnd)
+        let name = (a + b + c)
+        // small chance to add separator
+        if(Math.random()<0.2) name = a + '_' + b + c
+        return sanitize(name)
+      }
+      if(style==='kawaii'){
+        return sanitize(pick(kawaiiPref) + pick(softMid) + pick(["","y","-","_","love"]))
+      }
+      if(style==='dream'){
+        return sanitize(pick(dreamy) + pick(softEnd))
+      }
+      if(style==='minimal'){
+        return sanitize((pick(softStart).charAt(0) + pick(minimal) + pick(softEnd)).replace(/\W+/g,'').toLowerCase())
+      }
+      if(style==='cyber'){
+        return sanitize(pick(softStart)+pick(cyber)+pick(softEnd))
+      }
+      return sanitize(pick(softStart)+pick(softMid)+pick(softEnd))
+    }
+
+    function sanitize(s){
+      // remove accidental double separators, limit length
+      s = s.replace(/[^a-z0-9_\-]/gi,'')
+      if(s.length>18) s = s.slice(0,18)
+      return s.toLowerCase()
+    }
+
+    function generate(style, count){
+      const set = new Set()
+      let attempts = 0
+      while(set.size < count && attempts < count*6){
+        set.add(generateOne(style))
+        attempts++
+      }
+      return Array.from(set)
+    }
+
+    // UI wiring
+    const results = document.getElementById('results')
+    const paletteEl = document.getElementById('palette')
+    const genBtn = document.getElementById('genBtn')
+    const copyAllBtn = document.getElementById('copyAllBtn')
+    const styleSelect = document.getElementById('styleSelect')
+    const countInput = document.getElementById('countInput')
+    const metaText = document.getElementById('metaText')
+
+    function renderPalette(style){
+      paletteEl.innerHTML = ''
+      (palettes[style] || palettes.soft).forEach(c=>{
+        const d = document.createElement('div')
+        d.className='sw'
+        d.style.background = c
+        paletteEl.appendChild(d)
+      })
+    }
+
+    function render(names){
+      results.innerHTML = ''
+      names.forEach(n=>{
+        const el = document.createElement('div')
+        el.className='name'
+        const span = document.createElement('div')
+        span.className='nm'
+        span.textContent = n
+        span.title = 'Tap to copy'
+        span.style.cursor='pointer'
+        span.onclick = ()=>copyText(n, span)
+
+        const cp = document.createElement('button')
+        cp.className='copy'
+        cp.title='Copy'
+        cp.innerHTML = 'Copy'
+        cp.onclick = ()=>copyText(n, cp)
+
+        el.appendChild(span)
+        el.appendChild(cp)
+        results.appendChild(el)
+      })
+    }
+
+    function copyText(txt, el){
+      navigator.clipboard.writeText(txt).then(()=>{
+        const prev = el.innerHTML
+        el.innerHTML = 'Copied'
+        setTimeout(()=>el.innerHTML = prev,900)
+      }).catch(()=>{
+        alert('Copy failed — try selecting text and copying manually.')
+      })
+    }
+
+    genBtn.addEventListener('click', ()=>{
+      const style = styleSelect.value
+      const count = Math.max(6, Math.min(60, Number(countInput.value) || 24))
+      metaText.textContent = style.replace(/\b\w/g, l=>l.toUpperCase()) + ' • ' + count + ' names'
+      renderPalette(style)
+      const names = generate(style, count)
+      render(names)
+      window.scrollTo({top:0,behavior:'smooth'})
+    })
+
+    copyAllBtn.addEventListener('click', ()=>{
+      const items = Array.from(document.querySelectorAll('.nm')).map(el=>el.textContent).join('\n')
+      if(!items) return alert('No usernames to copy — generate first')
+      navigator.clipboard.writeText(items).then(()=>{
+        copyAllBtn.textContent = 'Copied!'
+        setTimeout(()=>copyAllBtn.textContent='Copy All',900)
+      }).catch(()=>alert('Copy failed — try selecting text and copying manually.'))
+    })
+
+    // initial render
+    (function init(){
+      renderPalette('soft')
+      const initial = generate('soft', 24)
+      render(initial)
+    })()
+
+    // small analytics-less ping for optional hosting providers (no tracking)
+    // placeholder for adding simple page view if desired
+
+  </script>
+</body>
+</html>
